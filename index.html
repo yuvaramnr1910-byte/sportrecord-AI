@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SportRecord AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px 14px;background:#0b1421;color:#f4f7fb;font-family:Arial,sans-serif}.wrap{max-width:760px;margin:auto}.brand{color:#45d6ad;font-weight:bold;font-size:14px;letter-spacing:1px}.card{background:#142235;border:1px solid #2b4058;border-radius:16px;padding:22px;margin:18px 0}h1{font-size:30px;margin:8px 0}h2{font-size:22px;margin:8px 0 16px}.muted{color:#a9b8c8;line-height:1.5}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice,button,select,input{font:inherit}.choice{background:#1b3048;color:white;border:1px solid #45617e;padding:18px;border-radius:12px;cursor:pointer}.choice:hover{border-color:#45d6ad}.field{margin:15px 0}.field label{display:block;margin-bottom:8px;font-weight:bold}.field select,.field input{width:100%;padding:13px;background:#0d1928;color:white;border:1px solid #45617e;border-radius:10px}.primary{background:#45d6ad;color:#06241c;border:0;border-radius:10px;padding:14px 18px;font-weight:bold;cursor:pointer;width:100%;margin-top:12px}.hidden{display:none}.stat{background:#0d1a29;padding:14px;border-radius:10px;margin:9px 0;border:1px solid #2b4058}.stat small{display:block;color:#a9b8c8;margin-bottom:5px}.record{font-size:30px;color:#45d6ad;font-weight:bold}.tips{line-height:1.8;padding-left:22px}.warning{background:#392f1b;border:1px solid #6d5729;border-radius:10px;padding:13px;color:#f4dfb2;font-size:13px;line-height:1.5}.restart{background:transparent;color:#c8d5e3;border:1px solid #60758a;border-radius:10px;padding:12px;width:100%;margin-top:10px;cursor:pointer}footer{text-align:center;color:#718398;font-size:12px;margin:25px 0}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand">🏆 SPORTRECORD AI</div>
+<h1>Know the record. <span style="color:#45d6ad">Beat your best.</span></h1>
+<p class="muted">Choose your category and event to see the record details and a training guide.</p>
+
+<section class="card" id="genderStep">
+<p class="brand">STEP 1</p><h2>Are you a Boy or Girl?</h2>
+<div class="choices">
+<button class="choice" onclick="chooseGender('men')">👦<br><b>Boy</b></button>
+<button class="choice" onclick="chooseGender('women')">👧<br><b>Girl</b></button>
+</div></section>
+
+<section class="card hidden" id="eventStep">
+<p class="brand">STEP 2</p><h2>Which event do you participate in?</h2>
+<div class="field"><label for="event">Select your event</label>
+<select id="event">
+<option value="">Choose an event</option>
+<option>100m</option><option>200m</option><option>400m</option><option>800m</option><option>1500m</option><option>3000m</option><option>5000m</option>
+<option>Shot Put</option><option>Discus Throw</option><option>Pole Vault</option><option>Javelin Throw</option><option>4×100 Relay</option><option>4×400 Relay</option><option>Swimming</option><option>Long Jump</option><option>High Jump</option><option>Hurdles</option>
+</select></div>
+<div class="field hidden" id="subWrap"><label for="subEvent">Choose type</label><select id="subEvent"></select></div>
+<button class="primary" onclick="showRecord()">Show World Record</button>
+</section>
+
+<section class="card hidden" id="resultStep">
+<p class="brand">STEP 3 · WORLD RECORD</p>
+<div id="recordOutput"></div>
+<div class="field"><label for="current">Your current performance</label><input id="current" type="text" placeholder="Example: 13.5 seconds or 5.2 metres"></div>
+<button class="primary" onclick="showTraining()">What should I do next?</button>
+<div id="trainingOutput"></div>
+<button class="restart" onclick="restart()">Start again</button>
+</section>
+<footer>SportRecord AI · Training guidance is educational; practise with a qualified coach.</footer>
+</main>
+<script>
+const records={
+"100m":{men:["9.58 seconds","Usain Bolt","Jamaica","2009"],women:["10.49 seconds","Florence Griffith-Joyner","USA","1988"],unit:"time"},
+"200m":{men:["19.19 seconds","Usain Bolt","Jamaica","2009"],women:["21.34 seconds","Florence Griffith-Joyner","USA","1988"],unit:"time"},
+"400m":{men:["43.03 seconds","Wayde van Niekerk","South Africa","2016"],women:["47.60 seconds","Marita Koch","East Germany","1985"],unit:"time"},
+"800m":{men:["1:40.91","David Rudisha","Kenya","2012"],women:["1:53.28","Jarmila Kratochvílová","Czechoslovakia","1983"],unit:"time"},
+"1500m":{men:["3:26.00","Hicham El Guerrouj","Morocco","1998"],women:["3:48.68","Faith Kipyegon","Kenya","2023"],unit:"time"},
+"3000m":{men:["7:17.55","Jakob Ingebrigtsen","Norway","2024"],women:["8:06.11","Wang Junxia","China","1993"],unit:"time"},
+"5000m":{men:["12:35.36","Joshua Cheptegei","Uganda","2020"],women:["13:58.06","Beatrice Chebet","Kenya","2023"],unit:"time"},
+"Shot Put":{men:["23.56 m","Ryan Crouser","USA","2023"],women:["22.63 m","Natalya Lisovskaya","Soviet Union","1987"],unit:"distance"},
+"Discus Throw":{men:["75.56 m","Mykolas Alekna","Lithuania","2024"],women:["76.80 m","Gabriele Reinsch","East Germany","1988"],unit:"distance"},
+"Pole Vault":{men:["6.31 m","Armand Duplantis","Sweden","2025"],women:["5.06 m","Yelena Isinbayeva","Russia","2009"],unit:"distance"},
+"Javelin Throw":{men:["98.48 m","Jan Železný","Czech Republic","1996"],women:["72.28 m","Barbora Špotáková","Czech Republic","2008"],unit:"distance"},
+"4×100 Relay":{men:["36.84 seconds","Jamaica team","Jamaica","2012"],women:["40.82 seconds","USA team","USA","2012"],unit:"time"},
+"4×400 Relay":{men:["2:54.29","USA team","USA","1993"],women:["3:15.17","Soviet Union team","Soviet Union","1988"],unit:"time"},
+"Long Jump":{men:["8.95 m","Mike Powell","USA","1991"],women:["7.52 m","Galina Chistyakova","Soviet Union","1988"],unit:"distance"},
+"High Jump":{men:["2.45 m","Javier Sotomayor","Cuba","1993"],women:["2.10 m","Yaroslava Mahuchikh","Ukraine","2024"],unit:"distance"},
+"Hurdles":{men:["12.75 seconds (110m)","Aries Merritt","USA","2012"],women:["12.12 seconds (100m)","Kendra Harrison","USA","2016"],unit:"time"}
+};
+let gender="",eventName="";
+function chooseGender(g){gender=g;document.getElementById("genderStep").classList.add("hidden");document.getElementById("eventStep").classList.remove("hidden")}
+const eventSelect=document.getElementById("event");
+eventSelect.addEventListener("change",()=>{
+ const v=eventSelect.value,wrap=document.getElementById("subWrap"),sub=document.getElementById("subEvent");
+ wrap.classList.add("hidden");sub.innerHTML="";
+ if(v==="Swimming"){wrap.classList.remove("hidden");sub.innerHTML=["50m Freestyle","100m Freestyle","200m Freestyle","400m Freestyle","800m Freestyle","1500m Freestyle","Backstroke","Breaststroke","Butterfly","Individual Medley"].map(x=><option>${x}</option>).join("")}
+ if(v==="Hurdles"){wrap.classList.remove("hidden");sub.innerHTML=["110m Hurdles (men)","100m Hurdles (women)","400m Hurdles"].map(x=><option>${x}</option>).join("")}
+});
+function showRecord(){
+ eventName=eventSelect.value;if(!eventName){alert("Please select an event.");return}
+ let data=records[eventName], sub=document.getElementById("subEvent").value;
+ if(eventName==="Swimming"){document.getElementById("recordOutput").innerHTML=<h2>${sub}</h2><p class="warning">Swimming record details have not been added to this version. The correct record depends on stroke, distance and 25m or 50m pool. No record holder or time is guessed.</p>}
+ else{
+ let r=data[gender];
+ document.getElementById("recordOutput").innerHTML=<h2>${eventName}</h2><div class="stat"><small>${gender==="men"?"MEN'S":"WOMEN'S"} WORLD RECORD</small><div class="record">${r[0]}</div></div><div class="stat"><small>RECORD HOLDER</small><b>${r[1]}</b></div><div class="stat"><small>COUNTRY</small><b>${r[2]}</b></div><div class="stat"><small>YEAR</small><b>${r[3]}</b></div>;
+ }
+ document.getElementById("eventStep").classList.add("hidden");document.getElementById("resultStep").classList.remove("hidden");
+}
+function showTraining(){
+ const current=document.getElementById("current").value.trim();
+ const isDistance=records[eventName]?.unit==="distance";
+ let tips=isDistance?[
+ "Practise the correct event technique with a qualified coach.",
+ "Build strength gradually with age-appropriate supervised exercises.",
+ "Work on approach, balance and controlled execution.",
+ "Record measured attempts and track progress each week.",
+ "Warm up before practice and allow recovery between hard sessions."
+ ]:[
+ "Build a consistent easy-training base before adding speed work.",
+ "Practise event-specific technique and pacing with a qualified coach.",
+ "Add short, controlled speed sessions only when ready.",
+ "Track your timing under similar conditions each week.",
+ "Warm up, cool down, sleep well and schedule recovery days."
+ ];
+ document.getElementById("trainingOutput").innerHTML=<h2>Your improvement plan</h2>${current?<div class="stat"><small>YOUR CURRENT RESULT</small><b>${current}</b></div>:""}<ol class="tips">${tips.map(t=><li>${t}</li>).join("")}</ol><div class="warning"><b>Important:</b> A world record is an elite benchmark, not an immediate personal target. First aim to improve your own result safely in small steps. Training should match your age, fitness and experience. Do not train through pain.</div>;
+}
+function restart(){gender="";eventName="";eventSelect.value="";document.getElementById("current").value="";document.getElementById("resultStep").classList.add("hidden");document.getElementById("eventStep").classList.add("hidden");document.getElementById("genderStep").classList.remove("hidden");document.getElementById("trainingOutput").innerHTML=""}
+</script></body></html>
